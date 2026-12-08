@@ -29,8 +29,13 @@ impl Default for Config {
 impl Config {
     /// The config in `text`; an error when it does not parse (the caller keeps the defaults and may say why).
     pub fn parse(text: &str) -> Result<Self, String> {
-        toml::from_str(text).map_err(|e| e.to_string())
+        toml::from_str(no_bom(text)).map_err(|e| e.to_string())
     }
+}
+
+/// `text` without the byte-order mark some Windows editors put at the start of a UTF-8 file (TOML refuses it).
+fn no_bom(text: &str) -> &str {
+    text.strip_prefix('\u{feff}').unwrap_or(text)
 }
 
 /// The art folder's `companion.toml`: the character's size and, per state, how its frames play.
@@ -85,7 +90,7 @@ impl Art {
     /// The art's settings in `text`; the defaults when it does not parse.
     #[must_use]
     pub fn parse(text: &str) -> Self {
-        toml::from_str(text).unwrap_or_default()
+        toml::from_str(no_bom(text)).unwrap_or_default()
     }
 }
 
@@ -124,6 +129,13 @@ fps = 20
         assert_eq!(a.done.fps, 20.0);
         assert!(a.idle.looped);
         assert_eq!(Art::parse("broken =").size, 128.0);
+    }
+
+    #[test]
+    fn a_byte_order_mark_is_ignored() {
+        let c = Config::parse("\u{feff}url = \"wss://h/ws\"\n").unwrap();
+        assert_eq!(c.url, "wss://h/ws");
+        assert_eq!(Art::parse("\u{feff}size = 96\n").size, 96.0);
     }
 
     #[test]
