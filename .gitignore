@@ -1,3 +1,4 @@
 /target
 *.png.tmp
 /dist
+CLAUDE.local.md
