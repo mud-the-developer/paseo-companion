@@ -1,0 +1,29 @@
+[package]
+name = "paseo-companion"
+description = "A desktop companion for Paseo: a character on your desktop that shows what your coding agents do and lets you approve their requests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+companion-core.workspace = true
+companion-draw.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+tungstenite = { version = "0.28", default-features = false, features = ["handshake", "native-tls"] }
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
