@@ -31,7 +31,7 @@ It talks to the Paseo daemon over the same WebSocket the Paseo app uses.
 4. If the daemon has a password, click the character when it asks. Windows' credential dialog opens.
    The password is stored in Windows Credential Manager (`paseo-companion/paseo`), never in a file.
 
-Right-click the character for a menu: **Open settings folder**, **Start with Windows**, **Quit**.
+Right-click the character for a menu: **Character** (switch between your characters), **Open settings folder**, **Start with Windows**, **Quit**.
 
 Windows SmartScreen may warn about an unsigned app the first time. Choose *More info → Run anyway*, or build it yourself (below).
 
@@ -63,6 +63,11 @@ Put PNG frames in `%APPDATA%\paseo-companion\companion\<state>\000.png, 001.png,
 The states are `idle`, `working`, `ask`, `done`, `error`, and optionally `offline`, `drag` and `poke`.
 An optional `companion.toml` there sets the size and the frame rate per state.
 See [docs/companion-art.md](docs/companion-art.md) for sizes, baselines and tips.
+
+To keep several characters, put each in its own folder under `%APPDATA%\paseo-companion\characters\`
+(for example `characters\bunny\idle\000.png` and `characters\bunny\companion.toml`).
+Right-click the character and pick one under **Character**; it changes at once and is remembered in `character.txt`.
+**Default** uses the `companion` folder. The config's `size`, when set, wins over each character's own size.
 
 ## Build
 

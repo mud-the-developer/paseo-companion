@@ -167,6 +167,8 @@ struct Pet {
     size: f32,
     art: Art,
     art_dir: Option<PathBuf>,
+    /// `size` from the config, if set; else the character's own.
+    size_fixed: Option<f32>,
     tx: Sender<paseo::Cmd>,
     start: Instant,
     look: Look,
@@ -190,6 +192,28 @@ fn with<R>(f: impl FnOnce(&mut Pet) -> R) -> Option<R> {
     PET.with(|p| p.try_borrow_mut().ok().and_then(|mut p| p.as_mut().map(f)))
 }
 
+fn read_art(dir: Option<&std::path::Path>) -> Art {
+    dir.and_then(|d| std::fs::read_to_string(d.join("companion.toml")).ok()).map(|t| Art::parse(&t)).unwrap_or_default()
+}
+
+/// Loads the chosen character again (after a pick in the menu) and redraws it standing where it was.
+pub fn reload_art() {
+    with(|p| {
+        p.art_dir = crate::characters::art_dir();
+        p.art = read_art(p.art_dir.as_deref());
+        p.size = p.size_fixed.unwrap_or(p.art.size).clamp(32.0, 400.0);
+        let old = p.sprites.px() as i32;
+        p.sprites = Sprites::load(p.art_dir.as_deref(), p.art.clone(), (p.size * p.scale).round() as u32);
+        // about the feet, as on a scale change
+        let d = old - p.sprites.px() as i32;
+        p.body = POINT { x: p.body.x + d / 2, y: p.body.y + d };
+        let (w, h) = companion_size(p.sprites.px(), p.scale);
+        p.pm = Pixmap::new(w, h).expect("a small surface");
+        p.shown = None;
+        p.redraw();
+    });
+}
+
 fn pos_file() -> Option<PathBuf> {
     super::config_dir().map(|d| d.join("companion-pos.txt"))
 }
@@ -211,8 +235,8 @@ pub fn start(config: &Config, lang: Lang) -> bool {
     let Some(layer) = Layer::new("paseo_companion", IDC_HAND, proc) else { return false };
     let Some(dash) = Layer::new("paseo_companion_dashboard", IDC_ARROW, dash_proc) else { return false };
     let hwnd = layer.hwnd;
-    let art_dir = super::config_dir().map(|d| d.join("companion"));
-    let art = art_dir.as_ref().and_then(|d| std::fs::read_to_string(d.join("companion.toml")).ok()).map(|t| Art::parse(&t)).unwrap_or_default();
+    let art_dir = crate::characters::art_dir();
+    let art = read_art(art_dir.as_deref());
     let size = c.size.unwrap_or(art.size).clamp(32.0, 400.0);
     let ui_fixed = config.scale;
     let scale = unsafe { GetDpiForWindow(hwnd) } as f32 / 96.0 * super::ui_factor(ui_fixed);
@@ -245,6 +269,7 @@ pub fn start(config: &Config, lang: Lang) -> bool {
             size,
             art,
             art_dir,
+            size_fixed: c.size,
             tx,
             start: Instant::now(),
             look: Look::Offline,

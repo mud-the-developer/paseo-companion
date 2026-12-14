@@ -5,6 +5,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 #[cfg(windows)]
+mod characters;
 mod companion;
 #[cfg(windows)]
 mod menu;
