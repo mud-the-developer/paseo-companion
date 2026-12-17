@@ -13,20 +13,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --release
-      - run: cargo build --release
+        with:
+          components: rust-docs
+      - run: cargo test --locked --release
+      - run: cargo build --locked --release
+      - run: python scripts/collect_notices.py
       - name: Package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory dist | Out-Null
           Copy-Item target/release/paseo-companion.exe dist/
-          $h = (Get-FileHash dist/paseo-companion.exe -Algorithm SHA256).Hash.ToLower()
-          "$h  paseo-companion.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+          Compress-Archive -Path dist/* -DestinationPath paseo-companion-windows-x64.zip
+          Move-Item paseo-companion-windows-x64.zip dist/
+          $sums = Get-ChildItem dist -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $sums | Set-Content dist/SHA256SUMS.txt -Encoding ascii
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create "${{ github.ref_name }}" dist/paseo-companion.exe dist/SHA256SUMS.txt `
+          $assets = (Get-ChildItem dist -File).FullName
+          gh release create "${{ github.ref_name }}" @assets --verify-tag `
             --title "paseo-companion ${{ github.ref_name }}" `
             --notes-file .github/release-notes.md

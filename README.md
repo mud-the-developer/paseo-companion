@@ -23,8 +23,8 @@ It talks to the Paseo daemon over the same WebSocket the Paseo app uses.
 
 ## Install
 
-1. Download `paseo-companion.exe` from the [latest release](https://github.com/mud-the-developer/paseo-companion/releases/latest).
-   Put it anywhere, for example `%LOCALAPPDATA%\Programs\paseo-companion\`.
+1. Download `paseo-companion.exe` and the three license files listed below from the [latest release](https://github.com/mud-the-developer/paseo-companion/releases/latest). If a `paseo-companion-windows-x64.zip` bundle is available, you can extract it instead.
+   Put the files together in a folder such as `%LOCALAPPDATA%\Programs\paseo-companion\`.
 2. Run it. The character appears near the bottom-right of your screen.
    On first run it writes `%APPDATA%\paseo-companion\config.toml`.
 3. If your Paseo daemon is not on this PC, set its address in `config.toml` (see below) and restart the companion.
@@ -102,4 +102,6 @@ Tested with Paseo 0.19 (WebSocket protocol version 1). Windows 10 and 11.
 
 ## License
 
-MIT. This is an independent project, not made by or affiliated with the Paseo team.
+The application is [MIT licensed](LICENSE). This is an independent project, not made by or affiliated with the Paseo team.
+
+Keep `LICENSE.txt`, `THIRD_PARTY_NOTICES.txt` and `RUST-COPYRIGHT.html` with the executable when redistributing it. To collect those files in `dist/` for a local Windows x64 build, use the same Rust toolchain, install its documentation with `rustup component add rust-docs`, then run `python scripts/collect_notices.py` with Python 3.
