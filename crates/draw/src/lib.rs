@@ -1,4 +1,4 @@
-//! paseo-companion's renderer: tiny-skia shapes and ab_glyph text into a premultiplied RGBA pixmap. The app only
+//! paseo-companion's renderer: tiny-skia shapes and swash text into a premultiplied RGBA pixmap. The app only
 //! copies the pixels to its window (a per-pixel-alpha layered window on Windows).
 
 mod companion;

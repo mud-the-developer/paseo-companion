@@ -93,7 +93,7 @@ cargo run --release --example preview -- preview.png
 | Path | What |
 |---|---|
 | `crates/core` | Pure logic, no I/O: Paseo's WebSocket messages, the companion's mood and dashboard buckets, config. |
-| `crates/draw` | Software renderer (tiny-skia and ab_glyph): the character, its speech bubble, the dashboard. |
+| `crates/draw` | Software renderer (tiny-skia and swash): the character, its speech bubble, the dashboard. |
 | `app` | The Windows app: layered windows, the Paseo connection (TLS through Windows' own schannel), the credential dialog, the menu. |
 
 ## Compatibility
